@@ -9997,5 +9997,13 @@
 "Put back. It goes to your PS5 with the other saves.": "已放回。它会和其他存档一起传回 PS5。",
 "The Autosave can’t be removed: Continue in the game loads it.": "自动存档不能移除：游戏中的“继续”会读取它。",
 "This is the last save left to send, so it can’t be removed.": "这是最后一个要传回的存档，所以不能移除。",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage 无法在这次下载的文件夹中保存已移除存档的列表。没有任何更改。"
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage 无法在这次下载的文件夹中保存已移除存档的列表。没有任何更改。",
+"Stance": "姿态",
+"Wheel offset and track width": "轮距偏移和轮距",
+"Suspension height": "悬挂高度",
+"A save holds the game’s own options for wheel offset, track width and ride height, not a number you type. Each row is those options. Experimental and not tested in the game: keep a backup.": "存档保存的是游戏自己的轮距偏移、轮距和车身高度选项，不是你输入的数字。每一行都是这些选项。实验性功能，尚未在游戏中测试：请保留备份。",
+"Lift kits and ready-made stances are a row under the car with no part word. This editor does not write that row.": "升高套件和现成的姿态是车下的一行，没有零件词。这个编辑器不写那一行。",
+"Shown on the high-quality 3D model when that model knows the option. The basic model moves its wheels only when the model has wheel nodes.": "高质量三维模型认识这个选项时会显示出来。基础模型只有在模型带轮子节点时才会移动轮子。",
+"No option for this in the game data shipped with Save Garage.": "Save Garage 自带的游戏数据里没有这个选项。",
+"That option is outside the range the game data uses.": "这个选项超出了游戏数据使用的范围。"
 }

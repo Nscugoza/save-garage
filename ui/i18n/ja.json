@@ -9994,5 +9994,13 @@
 "Put back. It goes to your PS5 with the other saves.": "戻しました。ほかのセーブデータと一緒にPS5に送られます。",
 "The Autosave can’t be removed: Continue in the game loads it.": "オートセーブは外せません。ゲームの「続きから」で読み込まれるためです。",
 "This is the last save left to send, so it can’t be removed.": "送るセーブデータはこれが最後なので、外せません。",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garageは、外したセーブデータの一覧をこのダウンロードのフォルダーに保存できませんでした。何も変わっていません。"
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garageは、外したセーブデータの一覧をこのダウンロードのフォルダーに保存できませんでした。何も変わっていません。",
+"Stance": "スタンス",
+"Wheel offset and track width": "ホイールオフセットとトレッド",
+"Suspension height": "車高",
+"A save holds the game’s own options for wheel offset, track width and ride height, not a number you type. Each row is those options. Experimental and not tested in the game: keep a backup.": "セーブが持つのはホイールオフセット、トレッド、車高についてのゲーム自身の選択肢で、自分で打つ数値ではありません。各行がその選択肢です。実験的で、ゲーム内では未検証です。バックアップを残してください。",
+"Lift kits and ready-made stances are a row under the car with no part word. This editor does not write that row.": "リフトキットと用意されたスタンスは、部品の語を持たない行として車の下にあります。このエディタはその行を書きません。",
+"Shown on the high-quality 3D model when that model knows the option. The basic model moves its wheels only when the model has wheel nodes.": "高品質の3Dモデルがその選択肢を知っているとき、画面に出ます。基本モデルはホイールの節を持つときだけ車輪を動かします。",
+"No option for this in the game data shipped with Save Garage.": "Save Garageに付くゲームデータには、これの選択肢がありません。",
+"That option is outside the range the game data uses.": "その選択肢は、ゲームデータが使う範囲の外です。"
 }

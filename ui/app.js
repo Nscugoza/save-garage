@@ -17361,7 +17361,7 @@
   const ST = {on: false, from: '', cat: 'body', slot: '', q: '', y: 0, back: 0, all: false, hist: [], fut: [], toast: null,
     ch: 0, light: '', g: false, gq: '', gOpen: '', gAll: false, gOwn: false, gNo3d: false, find: null};   // EXPCODES' FORK: the high-quality studio's own (stEditorHq)
   const ST_MINE = 'A pick here is the Mod shop’s own edit and is written the same way. Keep a backup of your save.';
-  const ST_CATS = [['car', 'Car', 'car'], ['presets', 'Presets', 'sparkles'], ['paint', 'Paint', 'palette'], ['wheels', 'Wheels', 'gauge'], ['body', 'Body', 'car'],
+  const ST_CATS = [['car', 'Car', 'car'], ['presets', 'Presets', 'sparkles'], ['paint', 'Paint', 'palette'], ['wheels', 'Wheels', 'gauge'], ['stance', 'Stance', 'sliders'], ['body', 'Body', 'car'],
     ['lights', 'Lights', 'sparkles'], ['interior', 'Interior', 'user'], ['plate', 'Plate', 'tag'], ['trunk', 'Trunk', 'trunk'], ['merge', 'Merge', 'plus'], ['more', 'More', 'sliders']];
   // 1.57.1: the Trunk section (Discord: "the trunk editor doesn't appear in the new car editor"): the car's trunk at a
   // glance and the way to the Trunks tab on this car, for every car, where 1.57.0 had a row under Car for a car whose
@@ -17426,7 +17426,7 @@
     for (const sl of every) { const g = stSlotGroup(sl); (byCat[stCatOf(g)] ||= []).push([g, sl]); }
     // EXPCODES' FORK: a list none of whose options the 3D view can draw says so on its row
     const unseen = sl => sl.model3d === false || (!!cd && !!(cd.o?.[sl.slot] || []).length && (cd.n3d || cd.o[sl.slot].every(p => no3d.has(p))));
-    const nCat = k => k === 'merge' ? stMgMine(s, car).length : (byCat[k] || []).filter(([, sl]) => info.changed(sl)).length;
+    const nCat = k => k === 'merge' ? stMgMine(s, car).length : k === 'stance' ? stStancePending(s, car) : (byCat[k] || []).filter(([, sl]) => info.changed(sl)).length;
     const chOk = pmWrites(s.file, car);                // EXPCODES' FORK 1.57.0: a list without a Mod shop slot is saved as words (EXPERIMENTAL)
     const rail = (typeof stViewTab === 'function' ? stViewTab() : '') + ST_CATS.map(([k, label, icon]) => `<button type="button" class="st-rail-b${ST.cat === k ? ' is-on' : ''}" data-act="st-cat" data-cat="${k}" aria-pressed="${ST.cat === k}">
         <span class="st-rail-ic">${ic(icon)}</span><span class="st-rail-t">${esc(T(label))}</span>${nCat(k) ? `<span class="st-dot">${nCat(k)}</span>` : ''}</button>`).join('');
@@ -17449,7 +17449,8 @@
     if (ST.all) panel = stAllCars(X);
     else if (ST.cat === 'view' && typeof stViewPanel === 'function') panel = stViewPanel();   // EXPCODES' FORK: 3D VIEWER SETTINGS
     else if (ST.cat === 'merge') panel = stMerge(s, car, X);   // EXPCODES' FORK 1.57.0: MERGE (STUDIO PARITY)
-    else if (ST.cat === 'car' && ST.hmv && HD.d?.kinds?.[ST.hmv]) panel = stHmvList(s, car, X);   // 1.57.0: HANDLING FROM OTHER CARS
+    else if (ST.hmv && HD.d?.kinds?.[ST.hmv] && (ST.cat === 'car' || (ST.cat === 'stance' && ST_STANCE_RIDE.includes(ST.hmv)))) panel = stHmvList(s, car, X);   // 1.57.0: HANDLING FROM OTHER CARS; ride height also from Stance
+    else if (ST.cat === 'stance') panel = stStanceUi(s, car, X);
     else if (open) {
       // EXPCODES' FORK (STUDIO LISTS): the Mod shop's own options of the slot (written), then the rest of the car's full list
       // (shown only); a list the Mod shop has no slot for is tried on only. Number-sorted, carbon names shortened, each
@@ -17962,6 +17963,7 @@
   const stCh = (s, car, slot) => (pmWrites(s.file, car) ? pmStore(s.file, car)['ch:' + slot] : null) || null;
   // a list's pick saved as words (a parked car the page can write, Experimental on): the record's words of the list out
   function stChPut(s, car, sl, w) {
+    if (w && !stStanceSlotOk(sl.slot, w)) return;
     const store = pmStore(s.file, car, true), k = 'ch:' + sl.slot, cd = stCarData(car.model);
     const list = new Set([...(cd?.o?.[sl.slot] || []), ...(sl.options || [])]);
     const saved = stRecWords(car).filter(x => list.has(x));
@@ -17984,6 +17986,7 @@
   function stMgPick(s, car, from, slot, w) {
     const G = pmGarage(), d = G[from], mo = d?.mods?.[w] || d?.decals?.[w], src = geSource(car), st = pmStore(s.file, car, true);
     const fit = stFitKind(slot), key = mo && src.gv ? mo.slot : 'mg:' + slot;
+    if (fit && !stStanceFitOk(slot, w)) return false;
     if (st[key]?.part === w && st[key].from === from) { delete st[key]; pmDropEmpty(s.file, car); return false; }
     const old = stFitClash(s, car, slot), cd = stCarData(car.model);
     let e;
@@ -18078,6 +18081,113 @@
     induction: 'Turbo and supercharger upgrades, from the cars that have them.',
     susp: 'Raises or lowers the whole car.', suspFront: 'Raises or lowers the front of the car.', suspRear: 'Raises or lowers the rear of the car.'};
   const ST_HMV_NOTE = 'Hidden handling options that only a few cars have. You pick from the game’s own options: a save can’t hold a number of your own. None is tested in game on another car yet, and extreme values can make a car hard to drive. Not shown in 3D. Keep a backup.';
+  // STANCE (wheel offset, track width, ride height). A save does not hold a free number for any of these.
+  // * Ride height is a part word in the handling lists susp / suspFront / suspRear (slots e6de018f, 5dabd1fe,
+  //   d2ba6a19: fSuspensionRaise). studio-handling.json names each one Raise or Lower plus the game's amount.
+  //   ST_STANCE_LIM is the lowest and highest of those amounts. A word outside that, or not in the list, is refused.
+  // * Wheel offset and track width are part words in wheel_rim_offset and wheel_spacing (front and rear too). The
+  //   words are the ones studio-cars.json lists for some model. Most have no shop name. There is no slider.
+  // * Lift kits and ready-made stances are a row under the car with no part word (vehstats.py). Nothing here writes
+  //   that row.
+  // Picks go through the Mod shop's word swap (stChPut) or Merge (stMgPick, stHmvPick), experimental, not tested in
+  // the game. The high-quality model shows a ride height it can read, and offset and spacing when the option's own
+  // fitment record says so (mmHqLook, viewer3d mmFitWheels). The basic model is asked the same way and moves only
+  // when it has wheel nodes.
+  const ST_STANCE_RIDE = ['susp', 'suspFront', 'suspRear'];
+  const ST_STANCE_SLOT = {susp: 'suspension', suspFront: 'suspension_front', suspRear: 'suspension_rear'};
+  const ST_STANCE_FIT = ['wheel_rim_offset', 'wheel_spacing', 'wheel_spacing_front', 'wheel_spacing_rear'];
+  const ST_STANCE_LIM = {susp: [-0.3, 0.3], suspFront: [-0.22, 0.1], suspRear: [-0.2, 0.17]};
+  const ST_STANCE_NOTE = 'A save holds the game’s own options for wheel offset, track width and ride height, not a number you type. Each row is those options. Experimental and not tested in the game: keep a backup.';
+  const ST_STANCE_KIT = 'Lift kits and ready-made stances are a row under the car with no part word. This editor does not write that row.';
+  const ST_STANCE_3D = 'Shown on the high-quality 3D model when that model knows the option. The basic model moves its wheels only when the model has wheel nodes.';
+  const ST_STANCE_NONE = 'No option for this in the game data shipped with Save Garage.';
+  const ST_STANCE_RANGE = 'That option is outside the range the game data uses.';
+  function stStanceRaise(name) {
+    const m = /^(Raise|Lower)\s+([0-9]+(?:\.[0-9]+)?)/.exec(String(name || ''));
+    if (!m) return null;
+    const v = (m[1] === 'Lower' ? -1 : 1) * Number(m[2]);
+    return Number.isFinite(v) ? v : null;
+  }
+  function stHmvOk(k, w) {
+    const d = stHmvData(), x = d?.words?.[w];
+    if (!x || x[0] !== k) return false;
+    const lim = ST_STANCE_LIM[k];
+    if (!lim) return true;
+    const v = stStanceRaise(x[2]);
+    return v != null && v >= lim[0] - 1e-9 && v <= lim[1] + 1e-9;
+  }
+  // every wheel-offset and track-width word the shipped game data lists, lower case. Null for any other slot.
+  function stStanceFitSet(slot) {
+    if (!ST_STANCE_FIT.includes(slot)) return null;
+    if (SD.fitSet && SD.fitSetOf === SD.d) return SD.fitSet[slot];
+    const set = {};
+    for (const sl of ST_STANCE_FIT) set[sl] = new Set();
+    for (const c of Object.values(SD.d?.cars || {})) for (const sl of ST_STANCE_FIT) for (const w of c.o?.[sl] || []) set[sl].add(String(w).toLowerCase());
+    SD.fitSet = set; SD.fitSetOf = SD.d;
+    return set[slot];
+  }
+  const stStanceFitOk = (slot, w) => { const allow = stStanceFitSet(slot); return !allow || (!!w && allow.has(String(w).toLowerCase())); };
+  // a stance slot only accepts a word the shipped game data lists for it, and a ride-height word only inside ST_STANCE_LIM
+  function stStanceSlotOk(slot, w) {
+    if (!w) return true;
+    if (ST_STANCE_FIT.includes(slot)) return stStanceFitOk(slot, w);
+    const k = ST_STANCE_RIDE.find(x => ST_STANCE_SLOT[x] === slot);
+    return k ? stHmvOk(k, w) : true;
+  }
+  function stStancePending(s, car) {
+    let n = 0;
+    for (const [k, m] of Object.entries(pmStore(s.file, car, false))) {
+      if (!m || m.saved) continue;
+      if (k.startsWith('ch:') && ST_STANCE_FIT.includes(k.slice(3)) && (m.put || []).length) n++;
+      if (m.fit && ST_STANCE_FIT.includes(m.fit) && (m.put || []).length) n++;
+      if (m.hand && ST_STANCE_RIDE.includes(m.hand) && (m.put || []).length) n++;
+    }
+    return n;
+  }
+  // the part words on the car now (the save, plus a pick not written yet, minus one taken off), for the 3D preview
+  function stStanceWordsOn(file, car) {
+    const words = car?.kind === 'car' ? (car.v.mods?.words || []).map(h => parseInt(h, 16) >>> 0) : [];
+    const drop = new Set();
+    for (const m of Object.values(pmStore(file, car, false))) {
+      for (const w of m?.drop || []) drop.add(parseInt(w, 16) >>> 0);
+      for (const w of m?.put || []) words.push(parseInt(w, 16) >>> 0);
+    }
+    return words.filter(w => !drop.has(w >>> 0));
+  }
+  // ride height the handling word names, into look.wheels, only when the option's own record has not already set one,
+  // and only inside ST_STANCE_LIM. mmHqFit turns that into the shift viewer3d mmFitWheels draws.
+  function stStanceRideInto(look, words) {
+    const d = HD.d;
+    if (!d?.words || !look) return;
+    const axle = {susp: 'both', suspFront: 'front', suspRear: 'rear'};
+    const hits = [];
+    for (const w of words || []) {
+      const hex = (w >>> 0).toString(16).padStart(8, '0'), rec = d.words[hex];
+      if (!rec || !axle[rec[0]] || !stHmvOk(rec[0], hex)) continue;
+      const v = stStanceRaise(rec[2]);
+      if (v != null) hits.push([axle[rec[0]], v]);
+    }
+    // the whole-car amount first, then a front or rear amount over it
+    const put = (ax, v, over) => { const key = `${ax}:rideHeight`; if (over || !look.wheels[key]) look.wheels[key] = {v, f: 0}; };
+    for (const [ax, v] of hits) if (ax === 'both') { put('front', v, false); put('rear', v, false); }
+    for (const [ax, v] of hits) if (ax !== 'both') put(ax, v, true);
+  }
+  function stStancePreviewLook(file, car) {
+    if (!file || !car || !HD.d) return null;
+    const look = {wheels: {}, fx: []};
+    stStanceRideInto(look, stStanceWordsOn(file, car));
+    if (!look.wheels['front:rideHeight'] && !look.wheels['rear:rideHeight']) return null;
+    const one = ax => { const w = look.wheels[`${ax}:rideHeight`]; return w ? {rideHeight: w.v - (w.f || 0)} : {}; };
+    look.fit = {f: one('front'), r: one('rear')};
+    return look;
+  }
+  function stStanceSig(file, car) {
+    if (!file || !car || !HD.d?.words) return '';
+    return stStanceWordsOn(file, car).filter(w => {
+      const rec = HD.d.words[(w >>> 0).toString(16).padStart(8, '0')];
+      return rec && ST_STANCE_RIDE.includes(rec[0]);
+    }).map(w => (w >>> 0).toString(16)).sort().join('.');
+  }
   // the lists this car has none of its own: not among its Mod shop slots nor its option lists
   function stHmvKinds(s, car) {
     const d = stHmvData(), sd = stData();
@@ -18100,7 +18210,7 @@
   // put on (picked again: taken off): the option's word in, the car's own words of that list out; x, not drawn
   function stHmvPick(s, car, k, w) {
     const d = stHmvData(), x = d?.words?.[w];
-    if (!x || x[0] !== k) return false;
+    if (!stHmvOk(k, w)) return false;
     const st = pmStore(s.file, car, true), key = 'mg:h:' + k;
     if (st[key]?.part === w) { delete st[key]; pmDropEmpty(s.file, car); return false; }
     const kw = new Set([...d.kinds[k].words, ...(d.kinds[k].also || [])]);
@@ -18118,7 +18228,7 @@
   }
   function stHmvList(s, car, X) {
     const d = HD.d, k = ST.hmv, now = stHmvNow(s, car, k), q = ST.q.trim().toLowerCase(), live = pmWrites(s.file, car) && mmX();
-    const all = (d?.kinds?.[k]?.words || []).map(w => [w, d.words[w]]), list = all.filter(([, x]) => !q || x[2].toLowerCase().includes(q) || stCarName(X, x[1]).toLowerCase().includes(q));
+    const all = (d?.kinds?.[k]?.words || []).filter(w => stHmvOk(k, w)).map(w => [w, d.words[w]]), list = all.filter(([, x]) => !q || x[2].toLowerCase().includes(q) || stCarName(X, x[1]).toLowerCase().includes(q));
     return `<div class="st-ph"><button type="button" class="st-back" data-act="st-hmv" data-k="" aria-label="${esc(T('Back'))}">${ic('chevron-right')}</button><h3>${esc(T(ST_HMV[k]))}</h3><span class="st-ph-n">${nf.format(all.length)}</span></div>
       <p class="st-note">${esc(T(ST_HMV_WHAT[k]))} ${esc(T('Pick the one that is on again to go back to factory.'))}</p>
       <label class="st-search">${ic('search')}<input type="search" data-st-q value="${esc(ST.q)}" placeholder="${esc(T('Search parts…'))}" autocomplete="off"></label>
@@ -18426,6 +18536,7 @@
       if (!car || !pmWrites(s.file, car)) return;
       const k = b.dataset.k, w = b.dataset.w, now = stHmvNow(s, car, k), was = !!now?.pending && now.w === w;
       if (now && !now.pending && now.w === w) return;                     // the car's own option: on already
+      if (!was && !stHmvOk(k, w)) { stSay(T(ST_STANCE_RANGE), true); geRefresh(); return; }
       if (!was && !mmX()) { stSay(T(MM_X_OFF), true); geRefresh(); return; }
       keepY();
       stChange(s, car, () => { stHmvPick(s, car, k, w); mmKeep(s.file, car); pmDropEmpty(s.file, car); gaTidy(s.file); },
@@ -18460,6 +18571,7 @@
       const sl = [...(geSlots(s.file, car.model) || []), ...stExtraSlots(s, car)].find(x => x.slot === b.dataset.slot);
       if (!sl) return;
       const w = b.dataset.p || null;
+      if (w && !stStanceSlotOk(sl.slot, w)) { stSay(T(ST_STANCE_RANGE), true); geRefresh(); return; }
       if (!mmX() && !(stCh(s, car, sl.slot) && (w === stInfo(s, car).now(sl) || w === stInfo(s, car).cur(sl)))) { GE.msg = T(MM_X_OFF); stSay(T(MM_X_OFF), true); geRefresh(); return; }
       keepY();
       const name = b.querySelector?.('.st-opt-n')?.textContent || T('Factory');
@@ -18475,7 +18587,9 @@
       if (!car) return;
       GE.pick = null;
       keepY();
-      if (a === 'st-mg-pick' && stFitKind(b.dataset.slot) && !b.classList?.contains('is-on') && !mmX()) { stSay(T(MM_X_OFF), true); geRefresh(); return; }
+      const stanceAdd = a === 'st-mg-pick' && stFitKind(b.dataset.slot) && !b.classList?.contains('is-on') && b.dataset.clear !== '1';
+      if (stanceAdd && !stStanceFitOk(b.dataset.slot, b.dataset.w)) { stSay(T(ST_STANCE_RANGE), true); geRefresh(); return; }
+      if (stanceAdd && !mmX()) { stSay(T(MM_X_OFF), true); geRefresh(); return; }
       let on = false;
       const name = b.querySelector?.('.st-opt-n')?.textContent || '';
       stChange(s, car, () => {
@@ -18483,7 +18597,7 @@
         else if (a === 'st-mg-del') delete pmStore(s.file, car)[b.dataset.k];
         else { const st = pmStore(s.file, car, true), e = st.leftover ||= {clean: true, leftover: true, from: '', put: [], drop: []}; if (/^[0-9a-f]{8}$/.test(b.dataset.w) && !e.drop.includes(b.dataset.w)) e.drop.push(b.dataset.w); }
         mmKeep(s.file, car); pmDropEmpty(s.file, car); if (pmWrites(s.file, car)) gaTidy(s.file);
-      }, on || (a === 'st-mg-pick' && !b.classList?.contains('is-on')) ? `${T('Merged')}: ${name}` : T('Part from another car taken off'));
+      }, (on || (a === 'st-mg-pick' && !b.classList?.contains('is-on') && b.dataset.clear !== '1')) ? `${T('Merged')}: ${name}` : T('Part from another car taken off'));
       geRefresh();
       return;
     }
@@ -18563,6 +18677,67 @@
     if (ST.slot || ST.all) { ST.slot = ''; ST.all = false; ST.q = ''; ST.y = ST.back || 0; geRefresh(); }
     else if (ST.cat === 'merge' && (ST.mgCat || ST.mgFrom)) { if (ST.mgCat) ST.mgCat = ''; else ST.mgFrom = ''; geRefresh(); }
   });
+  // STANCE: wheel offset, track width and ride height, as the game's own options (see ST_STANCE_LIM).
+  function stStanceFitRow(s, car, X, slot) {
+    const allow = stStanceFitSet(slot);
+    if (!allow?.size) return '';
+    const cd = stCarData(car.model), sd = stData();
+    if (!sd) return '';
+    const name = T(ST_SLOT_NAMES[slot] || slot);
+    const live = pmWrites(s.file, car) && mmX();
+    const labelOf = (w, i, list) => stName(s.file, w) || `${T('Option')} ${Math.max(0, list.indexOf(w)) + 1 || i + 1}`;
+    const own = (cd?.o?.[slot] || []).filter(w => allow.has(String(w).toLowerCase()));
+    if (own.length) {
+      const info = stInfo(s, car), sl = {slot, extra: true, options: own};
+      const cur = info.cur(sl) || '';
+      const chips = `<button type="button" class="st-fitc${cur ? '' : ' is-on'}" data-act="st-chpick" data-slot="${esc(slot)}" data-p="" ${live || !cur ? '' : 'disabled'}>${esc(T('Factory'))}</button>`
+        + own.map((w, i) => `<button type="button" class="st-fitc${cur === w ? ' is-on' : ''}" data-act="st-chpick" data-slot="${esc(slot)}" data-p="${esc(w)}" ${live || cur === w ? '' : 'disabled'}><span class="st-opt-n" data-no-i18n>${esc(labelOf(w, i, own))}</span></button>`).join('');
+      return `<div class="st-fit"><div class="st-fit-h"><span class="st-fit-n">${esc(name)}</span><span class="st-fit-v" data-no-i18n>${esc(cur ? labelOf(cur, 0, own) : T('Factory'))}</span></div><div class="st-fitcs">${chips}</div></div>`;
+    }
+    let best = null, n = 0;
+    for (const [h, c] of Object.entries(sd.cars)) if (h !== car.model && (c.o?.[slot] || []).filter(w => allow.has(String(w).toLowerCase())).length > n) { n = c.o[slot].filter(w => allow.has(String(w).toLowerCase())).length; best = h; }
+    if (!best) return '';
+    const ws = sd.cars[best].o[slot].filter(w => allow.has(String(w).toLowerCase()));
+    const on = stMgMine(s, car).find(([, m]) => m.fit === slot)?.[1];
+    const chips = `<button type="button" class="st-fitc${on ? '' : ' is-on'}" data-act="st-mg-pick" data-m="${esc(best)}" data-slot="${esc(slot)}" data-w="${esc(on?.part || '')}" data-clear="1" ${on ? '' : 'disabled'}>${esc(T('Factory'))}</button>`
+      + ws.map((w, i) => `<button type="button" class="st-fitc${on?.part === w ? ' is-on' : ''}" data-act="st-mg-pick" data-m="${esc(best)}" data-slot="${esc(slot)}" data-w="${esc(w)}" ${live || on?.part === w ? '' : 'disabled'}><span class="st-opt-n" data-no-i18n>${esc(labelOf(w, i, ws))}</span></button>`).join('');
+    return `<div class="st-fit is-mg"><div class="st-fit-h"><span class="st-fit-n">${esc(name)}</span><span class="st-fit-v" data-no-i18n>${esc(on ? labelOf(on.part, 0, ws) : T('Factory'))}</span><span class="st-fit-src" data-no-i18n>${esc(stCarName(X, best))}</span></div><div class="st-fitcs">${chips}</div></div>`;
+  }
+  function stStanceRideRows(s, car, X) {
+    const d = stHmvData();
+    if (!d) return SD.state === 'none' && HD.state === 'none' ? '' : `<p class="st-note">${esc(T('Looking up this car’s parts…'))}</p>`;
+    const cd = stCarData(car.model);
+    return ST_STANCE_RIDE.map(k => {
+      const slot = ST_STANCE_SLOT[k], own = (cd?.o?.[slot] || []).filter(w => stHmvOk(k, w));
+      if (own.length) {
+        const info = stInfo(s, car), cur = info.cur({slot, extra: true, options: own}) || '';
+        const live = pmWrites(s.file, car) && mmX();
+        const by = new Map(own.map(w => [w, stStanceRaise(d.words[w][2])]));
+        const ordered = [...own].sort((a, b) => (by.get(a) ?? 0) - (by.get(b) ?? 0));
+        const chips = `<button type="button" class="st-fitc${cur ? '' : ' is-on'}" data-act="st-chpick" data-slot="${esc(slot)}" data-p="" ${live || !cur ? '' : 'disabled'}>${esc(T('Factory'))}</button>`
+          + ordered.map(w => `<button type="button" class="st-fitc${cur === w ? ' is-on' : ''}" data-act="st-chpick" data-slot="${esc(slot)}" data-p="${esc(w)}" ${live || cur === w ? '' : 'disabled'}><span class="st-opt-n" data-no-i18n>${esc(d.words[w][2])}</span></button>`).join('');
+        return `<div class="st-fit"><div class="st-fit-h"><span class="st-fit-n">${esc(T(ST_HMV[k]))}</span><span class="st-fit-v" data-no-i18n>${esc(cur ? (d.words[cur]?.[2] || T('On')) : T('Factory'))}</span></div><div class="st-fitcs">${chips}</div></div>`;
+      }
+      if (!stHmvKinds(s, car).includes(k)) return '';
+      const now = stHmvNow(s, car, k);
+      return `<button type="button" class="st-row${now?.pending ? ' is-changed' : now ? ' is-mod' : ''}" data-act="st-hmv" data-k="${k}" title="${esc(T(ST_HMV_WHAT[k]))}"><span class="st-row-n">${esc(T(ST_HMV[k]))}</span><span class="st-row-v" data-no-i18n>${esc(now ? stHmvName(now.w) || T('On') : T('Factory'))}</span>${ic('chevron-right')}</button>`;
+    }).join('');
+  }
+  function stStanceUi(s, car, X) {
+    stData(); stHmvData();
+    const fit = ST_STANCE_FIT.map(slot => stStanceFitRow(s, car, X, slot)).join('');
+    const ride = stStanceRideRows(s, car, X);
+    return `<div class="st-list"><h4 class="st-gh">${esc(T('Stance'))} ${riskTag('experimental')}</h4>
+      <p class="st-note">${esc(T(ST_STANCE_NOTE))}</p>
+      <p class="st-note">${esc(T(ST_STANCE_KIT))}</p>
+      <p class="st-note">${esc(T(ST_STANCE_3D))}</p>
+      ${pmWrites(s.file, car) ? (mmX() ? '' : `<p class="st-note">${esc(T(MM_X_OFF))}</p>`) : `<p class="st-note">${esc(T('Shown only: this car isn’t parked in a garage of this save, so its parts can’t be written.'))}</p>`}
+      <h4 class="st-gh">${esc(T('Wheel offset and track width'))}</h4>
+      ${fit || `<p class="st-note">${esc(T(ST_STANCE_NONE))}</p>`}
+      <h4 class="st-gh">${esc(T('Suspension height'))}</h4>
+      ${ride || `<p class="st-note">${esc(T(ST_STANCE_NONE))}</p>`}
+      </div>`;
+  }
   // the Mod shop (1.51.0 to 1.56.0) is the Car Editor Studio since 1.57.0 (studiomerge): every slot, Force, the plate,
   // Parts from other cars, paint, tint, the 3D view's look and light bar and Show details are in the studio (stEditor),
   // written by the same code (geSelect, geAct, gaPlateCtl) as before. Without a car to edit, the studio's tab says so
@@ -18824,6 +18999,7 @@
       Object.assign(look.colours, dr.colours); Object.assign(look.finishes, dr.finishes); Object.assign(look.coats, dr.coats);
       if (dr.off.length) look.off = dr.off;
     }
+    stStanceRideInto(look, words);             // ride height named by a handling word, when the option itself did not set one
     mmHqFit(look);
     look.tints = mmHqTints(words);                // EXPCODES' FORK: lamp tints, window tints and neon, from the record's words
     look.rimZones = MMHQ.rimZones || {};       // rim mesh name -> its zone file (each rim detail's colour)
@@ -19143,7 +19319,7 @@
   // sections on the left, the section's parts on the right (a row each: name and what is fitted; a click opens the
   // list), the cars along the bottom, and Undo, Redo and Done on top. Picks go through the Mod shop's own code
   // (geSelect), so they are the same edits and are written the same way by Save edits.
-  const ST_CATS_HQ = [['car', 'Car', 'car'], ['paint', 'Paint', 'palette'], ['wheels', 'Wheels', 'gauge'], ['body', 'Body', 'car'],
+  const ST_CATS_HQ = [['car', 'Car', 'car'], ['paint', 'Paint', 'palette'], ['wheels', 'Wheels', 'gauge'], ['stance', 'Stance', 'sliders'], ['body', 'Body', 'car'],
     ['lights', 'Lights & windows', 'sparkles'], ['interior', 'Interior', 'user'], ['plate', 'Plate', 'tag'], ['merge', 'Merge', 'plus'], ['discover', 'Discover', 'heart'], ['presets', 'Presets', 'sparkles'], ['more', 'More', 'sliders']];
   // EXPCODES' FORK: the game's hidden lists a car has. Those with a place of their own (handling, door colours, window tints)
   // stay there; every other one is listed under More, as it is in the data
@@ -19457,7 +19633,7 @@
     const byCat = {};
     for (const sl of info.slots) { const g = stSlotGroupHq(sl); (byCat[stCatOfHq(g)] ||= []).push([g, sl]); }
     const nMg = hq && hq !== 'wait' ? hq.merged.length : 0;
-    const nCat = k => k === 'merge' ? nMg : CH ? CH.cats.filter(x => x.sec === k && (x.changed || x.mod)).length : (byCat[k] || []).filter(([, sl]) => info.changed(sl)).length;
+    const nCat = k => k === 'merge' ? nMg : k === 'stance' ? stStancePending(s, car) + stStanceHqPending(s, car, CH) : CH ? CH.cats.filter(x => x.sec === k && (x.changed || x.mod)).length : (byCat[k] || []).filter(([, sl]) => info.changed(sl)).length;
     const writes = pmWrites(s.file, car);
     const rail = stViewTab() + ST_CATS_HQ.map(([k, label, icon]) => `<button type="button" class="st-rail-b${ST.cat === k ? ' is-on' : ''}" data-act="st-cat" data-cat="${k}" aria-pressed="${ST.cat === k}">
         <span class="st-rail-ic">${ic(icon)}</span><span class="st-rail-t">${esc(T(label === 'Lights & windows' ? 'Lights' : label))}</span>${nCat(k) ? `<span class="st-dot">${nCat(k)}</span>` : ''}</button>`).join('');
@@ -19482,7 +19658,8 @@
     else if (ST.cat === 'view') panel = stViewPanel();               // EXPCODES' FORK: 3D VIEWER SETTINGS
     else if (ST.cat === 'discover') panel = stDiscover(s, car, hq, CH, X);   // EXPCODES' FORK: FAVOURITES AND RANDOMIZER
     else if (ST.cat === 'merge') panel = stMergeHq(s, car, hq, X);   // EXPCODES' FORK: MERGE IN 3D
-    else if (ST.cat === 'car' && ST.hand && CH && MMHQ.handling?.[ST.hand]) panel = stHandList(s, car, CH, X);   // EXPCODES' FORK: HANDLING
+    else if (ST.hand && CH && MMHQ.handling?.[ST.hand] && (ST.cat === 'car' || (ST.cat === 'stance' && ['h_susp', 'h_susp_f', 'h_susp_r'].includes(ST.hand)))) panel = stHandList(s, car, CH, X);   // EXPCODES' FORK: HANDLING; ride height also from Stance
+    else if (ST.cat === 'stance') panel = stStanceUiHq(s, car, CH, X);
     else if (ST.cat === 'wheels' && ST.dec && CH && !stDecOwn(CH)) panel = stDecList(s, car, CH, X);   // EXPCODES' FORK: TYRE DECALS ON EVERY CAR
     else if ((ST.cat === 'lights' || ST.cat === 'paint') && ST.light && CH && MMHQ.game?.tint) panel = stLightList(s, car, CH);   // EXPCODES' FORK: NEON, LAMP AND WINDOW TINTS
     else if (chOpen) {
@@ -20038,10 +20215,10 @@
     if (stHEff(k)) { const g = stHGroups(k, X).of.get(w >>> 0); return g ? stHShort(k, g) : null; }
     return ST_HAND_HQ[k] ? stHandOpts(k, X).find(o => o[0] === w >>> 0)?.[3] || null : null;
   };
-  function stHandUiHq(s, car, M, X) {
+  function stHandUiHq(s, car, M, X, only) {
     const ownCats = new Set(M.cats.map(x => x.id)), base = MMHQ.game?.handb?.[car.model], on = base ? stHOn(s, car, M) : null;
     const now = base ? stHCalc(base, Object.values(on).flat().map(o => stHItems(o.w))) : null;
-    const rows = Object.keys(ST_HAND_HQ).filter(k => MMHQ.handling?.[k] && !ownCats.has(MMHQ.handling[k].cat >>> 0)).map(k => {
+    const rows = Object.keys(ST_HAND_HQ).filter(k => (!only || only.includes(k)) && MMHQ.handling?.[k] && !ownCats.has(MMHQ.handling[k].cat >>> 0)).map(k => {
       let v, pend = false, any = false;
       if (stHEff(k)) {
         const ons = stHandOnAll(s, car, M, k), G = stHGroups(k, X);
@@ -20052,6 +20229,7 @@
       } else { const now = stHandNow(s, car, M, k); pend = !!now?.pending; any = !!now; v = now ? stHandName(X, now.w) || T('On') : T('Factory'); }
       return `<button type="button" class="st-row st-row-wide${pend ? ' is-changed' : any ? ' is-mod' : ''}" data-act="st-hand" data-k="${k}" title="${esc(T(ST_HAND_WHAT[k]))}"><span class="st-row-n">${esc(T(ST_HAND_HQ[k]))}</span><span class="st-row-v" data-no-i18n>${esc(v)}</span>${ic('chevron-right')}</button>`;
     }).join('');
+    if (only) return rows;
     return rows ? `<h4 class="st-gh">${PM_BADGE} ${esc(T('Handling from other cars'))} <span class="st-only">${esc(T('Experimental'))}</span></h4>
       <p class="st-note">${esc(T(stHNew() ? 'The game’s own handling options, borrowed from the cars that have them. One row per effect; options that change nothing are folded at the bottom of each list. Only the steering lock is tested on a PS5 on another car; the rest is untested. A save can’t hold a number of your own. Not shown in 3D, except ride height. Keep a backup.' : 'The game’s own handling options, borrowed from the cars that have them. Only the steering lock is tested on a PS5 on another car; the rest is untested. A save can’t hold a number of your own. Not shown in 3D, except ride height. Keep a backup.'))}</p>${rows}` : '';
   }
@@ -20492,7 +20670,7 @@
   // else the list of the car with the most options of that kind, put on through Merge (experimental)
   const ST_FIT_BASE = ['tyre_width', 'tyre_size', 'rim_size', 'rim_offset', 'wheel_spacing', 'camber'];
   const stFitVal = t => { const m = /[-+]?\d+(?:[.,]\d+)?/.exec(String(t || '')); return m ? m[0].replace(',', '.') : String(t || ''); };
-  function stFitUiHq(s, car, M, X) {
+  function stFitUiHq(s, car, M, X, bases) {
     const hex = x => (x >>> 0).toString(16).padStart(8, '0');
     const ownBy = new Map(M.cats.filter(x => /^wheels\.fitment\./.test(String(x.group || ''))).map(x => [String(x.group).replace(/^wheels\.fitment\./, ''), x]));
     const mine = stMgMineHq(s, car);
@@ -20501,7 +20679,7 @@
     const lab = (all, t) => { const v = stFitVal(t); return all.filter(x => stFitVal(x) === v).length > 1 ? stChTxt(t) : v; };
     const chip = (attrs, label, on, title) => `<button type="button" class="st-fitc${on ? ' is-on' : ''}" ${attrs} aria-pressed="${on}" title="${esc(title)}" data-n="${esc(title)}"><span class="st-opt-n" data-no-i18n>${esc(label)}</span></button>`;
     const rows = [], borrowed = [];
-    for (const base of ST_FIT_BASE) for (const k of [base, base + '_f', base + '_r']) {
+    for (const base of (bases || ST_FIT_BASE)) for (const k of [base, base + '_f', base + '_r']) {
       const name = T(ST_FIT[k] || k), x = ownBy.get(k);
       if (x) {
         const seen = new Map();
@@ -20530,10 +20708,38 @@
       borrowed.push(`<div class="st-fit is-mg"><div class="st-fit-h"><span class="st-fit-n">${esc(name)}</span><span class="st-fit-v" data-no-i18n>${esc(cur)}</span><span class="st-fit-src" data-no-i18n title="${esc(T('This car has no list of its own for it: the values come from this car, through Merge'))}">${esc(stCarNameHq(X, f.m))}</span></div><div class="st-fitcs">${chips}</div></div>`);
     }
     if (!rows.length && !borrowed.length) return '';
+    const body = `${rows.join('')}${borrowed.length ? `<h4 class="st-gh st-gh2">${PM_BADGE} ${esc(T('Fitment from other cars'))} <span class="st-only">${esc(T('Experimental'))}</span></h4>
+      <p class="st-note">${esc(T('This car has no list of its own for these: the values come from the car named on the right, put on through Merge. Whether the game applies them on this car is not tested: keep a backup.'))}</p>${borrowed.join('')}` : ''}`;
+    if (bases) return body;
     return `<h4 class="st-gh">${esc(T('Fitment'))} <span class="st-only">${nf.format(rows.length + borrowed.length)}</span></h4>
       <p class="st-note">${esc(T('Width, size, offset, spacing and camber. Rest the pointer on a value to see it on the car, click it to keep it.'))}</p>
-      ${rows.join('')}${borrowed.length ? `<h4 class="st-gh st-gh2">${PM_BADGE} ${esc(T('Fitment from other cars'))} <span class="st-only">${esc(T('Experimental'))}</span></h4>
-      <p class="st-note">${esc(T('This car has no list of its own for these: the values come from the car named on the right, put on through Merge. Whether the game applies them on this car is not tested: keep a backup.'))}</p>${borrowed.join('')}` : ''}`;
+      ${body}`;
+  }
+  function stStanceHqPending(s, car, CH) {
+    if (!CH) return 0;
+    let n = 0;
+    for (const x of CH.cats) if (/^wheels\.fitment\.(rim_offset|wheel_spacing)(_[fr])?$/.test(String(x.group || '')) && (x.changed || x.mod)) n++;
+    for (const k of ['h_susp', 'h_susp_f', 'h_susp_r']) if (stHandNow(s, car, CH, k)?.pending) n++;
+    return n;
+  }
+  function stStanceUiHq(s, car, CH, X) {
+    const head = `<h4 class="st-gh">${esc(T('Stance'))} ${riskTag('experimental')}</h4>
+      <p class="st-note">${esc(T(ST_STANCE_NOTE))}</p>
+      <p class="st-note">${esc(T(ST_STANCE_KIT))}</p>
+      <p class="st-note">${esc(T(ST_STANCE_3D))}</p>
+      ${pmWrites(s.file, car) ? (mmX() ? '' : `<p class="st-note">${esc(T(MM_X_OFF))}</p>`) : ''}`;
+    if (!CH) return stStanceUi(s, car, X);
+    const fit = stFitUiHq(s, car, CH, X, ['rim_offset', 'wheel_spacing']);
+    const own = ['h_susp', 'h_susp_f', 'h_susp_r'].map(k => {
+      const h = MMHQ.handling?.[k];
+      if (!h) return '';
+      const x = CH.cats.find(c => (c.id >>> 0) === (h.cat >>> 0));
+      return x ? `<button type="button" class="st-row${x.changed ? ' is-changed' : x.mod ? ' is-mod' : ''}" data-act="st-chopen" data-cat="${x.id}"><span class="st-row-n">${esc(T(ST_HAND_HQ[k]))}</span><span class="st-row-v" data-no-i18n>${esc(x.name(x.cur))}</span>${ic('chevron-right')}</button>` : '';
+    }).join('');
+    const borrowed = stHandUiHq(s, car, CH, X, ['h_susp', 'h_susp_f', 'h_susp_r']);
+    return `<div class="st-list">${head}
+      <h4 class="st-gh">${esc(T('Wheel offset and track width'))}</h4>${fit || `<p class="st-note">${esc(T(ST_STANCE_NONE))}</p>`}
+      <h4 class="st-gh">${esc(T('Suspension height'))}</h4>${own}${borrowed || (!own ? `<p class="st-note">${esc(T(ST_STANCE_NONE))}</p>` : '')}</div>`;
   }
   // EXPCODES' FORK: PRESETS. A car's whole tune (every option that isn't the factory one, every part of another car) under a
   // name, kept in this browser: put on any other car in one click, or passed on as a share code. On another car an
@@ -22577,7 +22783,7 @@
     const lookOn = !!hq?.lookWheels && Object.values(pmStore(s.file, car)).some(m => m && !m.mg && !m.saved && !m.clean && !m.perf && (m.kit != null || m.slot));
     GE.basic = !!(hq && lookOn);
     GE.hqNow = !!(hq && !lookOn);                        // EXPCODES' FORK: drawn from the high-quality files: High unless picked (m3dHqHigh)
-    if (hq && !lookOn) { const q0 = m3dQuality(), k0 = `${car.id}|hq:${hq.sig}|${q0}`;
+    if (hq && !lookOn) { const q0 = m3dQuality(), k0 = `${car.id}|hq:${hq.sig}|${stStanceSig(s.file, car)}|${q0}`;
       // EXPCODES' FORK: the same build with other colours: recoloured in place, no rebuild (mmHqSpec lsig)
       if (k0 === GE.key && !GE.busy && GE.lsig !== hq.lsig && GE.viewer?.mmRelook) { GE.lsig = hq.lsig; GE.viewer.mmRelook(hq.look); return; }
       if (k0 === GE.key || k0 === GE.fail || GE.busy) return; GE.lsig = hq.lsig; geLoad(car, {hq}, null, k0, q0); return; }
@@ -22589,7 +22795,7 @@
     // the files: in the studio the HD models switch picks them (1.60.0), elsewhere the 3D quality; a car whose HD files
     // failed this session gets the normal ones
     const q = m3dQuality(), tier = (stOn ? stHdOn() : q === 'hd') && !GE.hdMiss.has(car.model) ? 'hd' : 'web';
-    const key = `${car.id}|${src.cfg}:${JSON.stringify(view)}:${mm ? 'mm:' + JSON.stringify(pmList(s.file, car)) + (ST.on ? ':' + JSON.stringify(foreign) : '') : JSON.stringify(foreign)}|${q}|${tier}`;
+    const key = `${car.id}|${src.cfg}:${JSON.stringify(view)}:${mm ? 'mm:' + JSON.stringify(pmList(s.file, car)) + (ST.on ? ':' + JSON.stringify(foreign) : '') : JSON.stringify(foreign)}|${stStanceSig(s.file, car)}|${q}|${tier}`;
     if (key === GE.key || key === GE.fail || GE.busy) return;   // a failed load waits for Load or another car: no retry loop
     geLoad(car, src, view, key, q, foreign, tier);
   }
@@ -22622,6 +22828,7 @@
         await GE.viewer.loadAssembly(asm, {signal: ctl.signal, onProgress: progress, keepView: same});
         GE.hdBody = !!(asm && tier === 'hd' && (asm.hdBody || !asm.changed && src.gv.configs[src.cfg]?.hd)); }
       else await GE.viewer.loadVehicle(src.one, {signal: ctl.signal});
+      if (!src.hq) { const ply = stStancePreviewLook(slotOf(S.slot)?.file, car); if (ply && GE.viewer.vehicle?.root) GE.viewer.mmFitWheels(GE.viewer.vehicle.root, ply); }
       if (ctl.signal.aborted) return;
       const paint = S.ga.ge.paint[car.id];
       if (paint) GE.viewer.setPaint(paint);
