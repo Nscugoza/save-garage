@@ -9994,5 +9994,13 @@
 "Put back. It goes to your PS5 with the other saves.": "되돌려 놓았어요. 다른 세이브와 함께 PS5로 보내져요.",
 "The Autosave can’t be removed: Continue in the game loads it.": "자동 저장은 뺄 수 없어요: 게임에서 ‘Continue’(이어하기)를 고르면 이 세이브를 불러와요.",
 "This is the last save left to send, so it can’t be removed.": "보낼 세이브가 이것 하나만 남아서 뺄 수 없어요.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage가 뺀 세이브 목록을 이 다운로드의 폴더에 보관하지 못했어요. 아무것도 바뀌지 않았어요."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage가 뺀 세이브 목록을 이 다운로드의 폴더에 보관하지 못했어요. 아무것도 바뀌지 않았어요.",
+"Stance": "스탠스",
+"Wheel offset and track width": "휠 오프셋과 윤거",
+"Suspension height": "서스펜션 높이",
+"A save holds the game’s own options for wheel offset, track width and ride height, not a number you type. Each row is those options. Experimental and not tested in the game: keep a backup.": "세이브는 휠 오프셋, 윤거, 높이에 대해 게임이 가진 선택지만 담고, 직접 넣는 숫자는 담지 않습니다. 각 줄이 그 선택지입니다. 실험적이며 게임에서 확인되지 않았습니다. 백업을 남겨 두세요.",
+"Lift kits and ready-made stances are a row under the car with no part word. This editor does not write that row.": "리프트 키트와 준비된 스탠스는 부품 단어가 없는 줄로 차 아래에 있습니다. 이 편집기는 그 줄을 쓰지 않습니다.",
+"Shown on the high-quality 3D model when that model knows the option. The basic model moves its wheels only when the model has wheel nodes.": "고품질 3D 모델이 그 선택지를 알 때 화면에 나옵니다. 기본 모델은 휠 노드가 있을 때만 바퀴를 움직입니다.",
+"No option for this in the game data shipped with Save Garage.": "Save Garage에 함께 온 게임 데이터에는 이것의 선택지가 없습니다.",
+"That option is outside the range the game data uses.": "그 선택지는 게임 데이터가 쓰는 범위 밖입니다."
 }

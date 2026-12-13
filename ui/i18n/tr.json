@@ -9994,5 +9994,13 @@
 "Put back. It goes to your PS5 with the other saves.": "Geri kondu. Diğer kayıtlarla birlikte PS5’inize gider.",
 "The Autosave can’t be removed: Continue in the game loads it.": "Otomatik kayıt kaldırılamaz: oyunda Devam et onu yükler.",
 "This is the last save left to send, so it can’t be removed.": "Bu, gönderilecek son kayıt, bu yüzden kaldırılamaz.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage, kaldırılan kayıtların listesini bu indirmenin klasöründe tutamadı. Hiçbir şey değişmedi."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage, kaldırılan kayıtların listesini bu indirmenin klasöründe tutamadı. Hiçbir şey değişmedi.",
+"Stance": "Süspansiyon",
+"Wheel offset and track width": "Jant ofseti ve iz genişliği",
+"Suspension height": "Süspansiyon yüksekliği",
+"A save holds the game’s own options for wheel offset, track width and ride height, not a number you type. Each row is those options. Experimental and not tested in the game: keep a backup.": "Bir kayıt, ofset, iz genişliği ve yükseklik için oyunun kendi seçeneklerini tutar, yazdığınız bir sayıyı değil. Her satır bu seçeneklerdendir. Deneyseldir ve oyunda denenmemiştir: bir yedek tutun.",
+"Lift kits and ready-made stances are a row under the car with no part word. This editor does not write that row.": "Lift kitleri ve hazır duruşlar, parçası sözcüğü olmayan bir satır olarak arabanın altındadır. Bu düzenleyici o satırı yazmaz.",
+"Shown on the high-quality 3D model when that model knows the option. The basic model moves its wheels only when the model has wheel nodes.": "Seçeneği bilen yüksek kaliteli 3B modelde görünür. Temel model tekerlekleri yalnızca modelde tekerlek düğümleri varsa oynatır.",
+"No option for this in the game data shipped with Save Garage.": "Save Garage ile gelen oyun verisinde bunun için bir seçenek yok.",
+"That option is outside the range the game data uses.": "Bu seçenek, oyun verisinin kullandığı aralığın dışında."
 }

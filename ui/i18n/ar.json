@@ -9994,5 +9994,13 @@
 "Put back. It goes to your PS5 with the other saves.": "أُعيد. سيذهب إلى جهاز PS5 مع ملفات الحفظ الأخرى.",
 "The Autosave can’t be removed: Continue in the game loads it.": "لا يمكن إزالة الحفظ التلقائي: اختيار «Continue» (متابعة) في اللعبة يحمّله.",
 "This is the last save left to send, so it can’t be removed.": "هذا آخر ملف حفظ متبقٍّ للإرسال، لذا لا يمكن إزالته.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "تعذّر على Save Garage حفظ قائمة ملفات الحفظ المُزالة في مجلد هذا التنزيل. لم يتغير شيء."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "تعذّر على Save Garage حفظ قائمة ملفات الحفظ المُزالة في مجلد هذا التنزيل. لم يتغير شيء.",
+"Stance": "الوضعية",
+"Wheel offset and track width": "إزاحة العجلات وعرض المسار",
+"Suspension height": "ارتفاع التعليق",
+"A save holds the game’s own options for wheel offset, track width and ride height, not a number you type. Each row is those options. Experimental and not tested in the game: keep a backup.": "يحفظ ملف الحفظ خيارات اللعبة نفسها لإزاحة العجلات وعرض المسار وارتفاع الهيكل، وليس رقما تكتبه. كل صف هو أحد هذه الخيارات. تجريبي ولم يُختبر في اللعبة: احتفظ بنسخة احتياطية.",
+"Lift kits and ready-made stances are a row under the car with no part word. This editor does not write that row.": "أطقم الرفع والوضعيات الجاهزة صف تحت السيارة بلا كلمة قطعة. هذا المحرر لا يكتب ذلك الصف.",
+"Shown on the high-quality 3D model when that model knows the option. The basic model moves its wheels only when the model has wheel nodes.": "يظهر على النموذج الثلاثي الأبعاد عالي الجودة عندما يعرف النموذج الخيار. النموذج الأساسي يحرك العجلات فقط عندما يملك عقد عجلات.",
+"No option for this in the game data shipped with Save Garage.": "لا يوجد خيار لهذا في بيانات اللعبة المرفقة مع Save Garage.",
+"That option is outside the range the game data uses.": "هذا الخيار خارج النطاق الذي تستخدمه بيانات اللعبة."
 }

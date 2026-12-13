@@ -9994,5 +9994,13 @@
 "Put back. It goes to your PS5 with the other saves.": "Przywrócono. Trafi na PS5 razem z innymi zapisami.",
 "The Autosave can’t be removed: Continue in the game loads it.": "Autozapisu nie można usunąć: wczytuje go opcja Kontynuuj w grze.",
 "This is the last save left to send, so it can’t be removed.": "To ostatni zapis do wysłania, więc nie można go usunąć.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage nie mógł zachować listy usuniętych zapisów w folderze tego pobrania. Nic się nie zmieniło."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage nie mógł zachować listy usuniętych zapisów w folderze tego pobrania. Nic się nie zmieniło.",
+"Stance": "Zawieszenie",
+"Wheel offset and track width": "Odsadzenie kół i rozstaw",
+"Suspension height": "Wysokość zawieszenia",
+"A save holds the game’s own options for wheel offset, track width and ride height, not a number you type. Each row is those options. Experimental and not tested in the game: keep a backup.": "Zapis trzyma własne opcje gry dla odsadzenia, rozstawu i wysokości, nie liczbę, którą wpisujesz. Każdy wiersz to jedna z tych opcji. Eksperymentalne i nietestowane w grze: zachowaj kopię.",
+"Lift kits and ready-made stances are a row under the car with no part word. This editor does not write that row.": "Zestawy podniesienia i gotowe postawy to wiersz pod autem, bez słowa części. Ten edytor nie zapisuje tego wiersza.",
+"Shown on the high-quality 3D model when that model knows the option. The basic model moves its wheels only when the model has wheel nodes.": "Widać to na modelu 3D wysokiej jakości, gdy model zna opcję. Model podstawowy rusza kołami tylko wtedy, gdy ma węzły kół.",
+"No option for this in the game data shipped with Save Garage.": "Brak opcji na to w danych gry dołączonych do Save Garage.",
+"That option is outside the range the game data uses.": "Ta opcja jest poza zakresem, którego używają dane gry."
 }

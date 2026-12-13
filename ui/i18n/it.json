@@ -9994,5 +9994,13 @@
 "Put back. It goes to your PS5 with the other saves.": "Rimesso. Va alla tua PS5 con gli altri salvataggi.",
 "The Autosave can’t be removed: Continue in the game loads it.": "Il salvataggio automatico non si può rimuovere: l’opzione Continua del gioco lo carica.",
 "This is the last save left to send, so it can’t be removed.": "È l’ultimo salvataggio rimasto da inviare, quindi non si può rimuovere.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage non è riuscito a tenere l’elenco dei salvataggi rimossi nella cartella di questo download. Non è cambiato nulla."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage non è riuscito a tenere l’elenco dei salvataggi rimossi nella cartella di questo download. Non è cambiato nulla.",
+"Stance": "Assetto",
+"Wheel offset and track width": "Offset delle ruote e carreggiata",
+"Suspension height": "Altezza delle sospensioni",
+"A save holds the game’s own options for wheel offset, track width and ride height, not a number you type. Each row is those options. Experimental and not tested in the game: keep a backup.": "Un salvataggio tiene le opzioni del gioco per offset, carreggiata e altezza, non un numero che scrivi. Ogni riga è una di quelle opzioni. Sperimentale e non provato nel gioco: tieni una copia.",
+"Lift kits and ready-made stances are a row under the car with no part word. This editor does not write that row.": "I kit di rialzo e gli assetti pronti sono una riga sotto l'auto, senza una parola di pezzo. Questo editor non scrive quella riga.",
+"Shown on the high-quality 3D model when that model knows the option. The basic model moves its wheels only when the model has wheel nodes.": "Si vede sul modello 3D di alta qualità quando quel modello conosce l'opzione. Il modello base sposta le ruote solo se ha nodi ruota.",
+"No option for this in the game data shipped with Save Garage.": "Nessuna opzione per questo nei dati di gioco forniti con Save Garage.",
+"That option is outside the range the game data uses.": "Quell'opzione è fuori dall'intervallo usato dai dati di gioco."
 }

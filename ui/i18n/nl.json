@@ -9994,5 +9994,13 @@
 "Put back. It goes to your PS5 with the other saves.": "Teruggezet. Hij gaat met de andere savegames naar je PS5.",
 "The Autosave can’t be removed: Continue in the game loads it.": "De savegame Automatisch opgeslagen kan niet worden weggehaald: als je in de game verdergaat, wordt die geladen.",
 "This is the last save left to send, so it can’t be removed.": "Dit is de laatste savegame die nog verstuurd wordt, dus hij kan niet worden weggehaald.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage kon de lijst met weggehaalde savegames niet in de map van deze download bewaren. Er is niets veranderd."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage kon de lijst met weggehaalde savegames niet in de map van deze download bewaren. Er is niets veranderd.",
+"Stance": "Onderstel",
+"Wheel offset and track width": "Wieloffset en spoorbreedte",
+"Suspension height": "Veerhoogte",
+"A save holds the game’s own options for wheel offset, track width and ride height, not a number you type. Each row is those options. Experimental and not tested in the game: keep a backup.": "Een save bewaart de eigen opties van het spel voor wieloffset, spoorbreedte en rijhoogte, geen getal dat je intypt. Elke rij is zo'n optie. Experimenteel en niet getest in het spel: bewaar een reservekopie.",
+"Lift kits and ready-made stances are a row under the car with no part word. This editor does not write that row.": "Liftkits en kant-en-klare stances zijn een rij onder de auto zonder onderdeelwoord. Deze editor schrijft die rij niet.",
+"Shown on the high-quality 3D model when that model knows the option. The basic model moves its wheels only when the model has wheel nodes.": "Te zien op het hoge-kwaliteit 3D-model als dat model de optie kent. Het basismodel verplaatst de wielen alleen als het model wielknooppunten heeft.",
+"No option for this in the game data shipped with Save Garage.": "Hiervoor staat geen optie in de speldata die met Save Garage meekomt.",
+"That option is outside the range the game data uses.": "Die optie valt buiten het bereik dat de speldata gebruikt."
 }
